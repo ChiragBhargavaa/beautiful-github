@@ -1,0 +1,5 @@
+{
+  "name": "3D contribution graph",
+  "description": "Your last year of contributions as a 3D skyline, with your total, best day, streaks, and the classic heatmap. Updates by itself.",
+  "image": "/api/contribution-graph/{username}"
+}

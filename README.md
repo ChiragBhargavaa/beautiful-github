@@ -12,6 +12,20 @@ A free and open source collection of templates for GitHub developers. Pick a tem
 
 Each template is a folder in `templates/` with three files: `template.json` (its name and description), `prompt.md` (the prompt people copy), and `example.md` (the template filled in for a made-up person, shown as the preview). Add a folder and it shows up on the site.
 
+## Components
+
+Pieces you can add to any README, whether it came from a template or you wrote it yourself.
+
+- **3D contribution graph** ([copy the prompt](components/contribution-graph/prompt.md)): your last year of contributions as a 3D skyline, with your total, best day, streaks, and the classic heatmap. Add it with one line:
+
+  ```markdown
+  ![My GitHub contributions](https://beautiful-github.vercel.app/api/contribution-graph/YOUR_USERNAME)
+  ```
+
+  Add `?theme=dark` or `?theme=light` to lock the colors (by default it follows the viewer's light or dark mode), and `?scale=log` so a few very busy days don't flatten the rest. It reads your public profile calendar, so it needs no token and updates about once an hour.
+
+Each component is a folder in `components/` with `component.json` (its name, description, and image path), `prompt.md` (the prompt people copy), and the code that draws it. Its image is served from a route in `app/api/`.
+
 ## Community templates (planned)
 
 - **Community tab:** anyone can submit a template, and anyone can like one.
