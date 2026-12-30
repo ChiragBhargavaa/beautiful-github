@@ -1,9 +1,4 @@
-body {
-  margin: 0;
-}
-
-main {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
