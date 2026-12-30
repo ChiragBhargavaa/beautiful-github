@@ -16,6 +16,14 @@ Each template is a folder in `templates/` with three files: `template.json` (its
 
 Pieces you can add to any README, whether it came from a template or you wrote it yourself.
 
+- **3D contribution graph** ([copy the prompt](components/3d-contribution-graph/prompt.md)): your last year of contributions as a solid 3D city of blocks, one per day, taller on busier days. Below it are your total, best day, streaks, and the classic heatmap. Add it with one line:
+
+  ```markdown
+  ![My GitHub contributions](https://beautiful-github.vercel.app/api/3d-contribution-graph/YOUR_USERNAME)
+  ```
+
+  Options: `?theme=dark` or `?theme=light` locks the colors (by default they follow the viewer's light or dark mode), and `?scale=log` so a few very busy days don't flatten the rest.
+
 - **GitHub forest** ([copy the prompt](components/github-forest/prompt.md)): your contribution graph grown into a forest. GitHub gives each day one of five levels, and each level always grows the same plant in that level's green: nothing, a small flowering bush, a bigger flowering bush, a pine, or a tall pine. Below it are your total, best day, streaks, and the classic heatmap. Add it with one line:
 
   ```markdown

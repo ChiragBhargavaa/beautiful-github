@@ -7,7 +7,7 @@
 // READMEs can't run scripts, so everything is drawn up front and CSS only
 // picks light or dark colours (and, if asked, grows the trees in).
 
-import { weekday, type Contributions, type Streak } from "./data";
+import { weekday, type Contributions, type Streak } from "@/lib/contributions";
 
 export type Theme = "auto" | "dark" | "light";
 export type Options = { theme: Theme; animate: boolean };

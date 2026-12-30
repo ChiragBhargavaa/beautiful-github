@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { getContributions, USERNAME } from "@/components/github-forest/data";
+import { getContributions, USERNAME } from "@/lib/contributions";
 import { renderForest, renderMessage, type Theme } from "@/components/github-forest/render";
 
 /**
