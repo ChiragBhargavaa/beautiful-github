@@ -8,9 +8,9 @@ A free and open source collection of templates for GitHub developers. Pick a tem
 
 ## Templates
 
-- [Basic](templates/basic/prompt.md): a short intro, your tools, a few projects, and how to reach you, in plain Markdown.
+- **Basic** ([see it](templates/basic/example.md), [copy the prompt](templates/basic/prompt.md)): a short intro, your tools, a few projects, and how to reach you, in plain Markdown.
 
-Each template is a folder in `templates/` with two files: `template.json` (its name and description) and `prompt.md` (the prompt people copy). Add a folder and it shows up on the site.
+Each template is a folder in `templates/` with three files: `template.json` (its name and description), `prompt.md` (the prompt people copy), and `example.md` (the template filled in for a made-up person, shown as the preview). Add a folder and it shows up on the site.
 
 ## Community templates (planned)
 

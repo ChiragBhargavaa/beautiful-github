@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "github-markdown-css/github-markdown.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

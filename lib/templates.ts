@@ -6,12 +6,14 @@ export type Template = {
   name: string;
   description: string;
   prompt: string;
+  /** The template filled in for a made-up person, shown as the preview. */
+  example: string;
 };
 
 const root = join(process.cwd(), "templates");
 
 /**
- * Every folder in `templates/` is one template: template.json plus prompt.md.
+ * Every folder in `templates/` is one template: template.json, prompt.md and example.md.
  * Reads are synchronous on purpose, so Next.js prerenders them into static HTML.
  */
 export function getTemplates(): Template[] {
@@ -20,7 +22,8 @@ export function getTemplates(): Template[] {
     .map(({ name: slug }) => {
       const { name, description } = JSON.parse(readFileSync(join(root, slug, "template.json"), "utf8"));
       const prompt = readFileSync(join(root, slug, "prompt.md"), "utf8");
-      return { slug, name, description, prompt };
+      const example = readFileSync(join(root, slug, "example.md"), "utf8");
+      return { slug, name, description, prompt, example };
     })
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }

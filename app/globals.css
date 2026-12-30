@@ -1,4 +1,18 @@
+:root {
+  color-scheme: light dark;
+}
+
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Same frame and width as the README box on a GitHub profile. */
+.readme {
+  box-sizing: border-box;
+  max-width: 896px;
+  margin: 16px 0;
+  padding: 24px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
 }
