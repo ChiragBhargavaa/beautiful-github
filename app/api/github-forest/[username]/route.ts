@@ -1,16 +1,17 @@
 import type { NextRequest } from "next/server";
-import { getContributions, USERNAME } from "@/components/contribution-graph/data";
-import { renderGraph, renderMessage, type Scale, type Theme } from "@/components/contribution-graph/render";
+import { getContributions, USERNAME } from "@/components/github-forest/data";
+import { renderForest, renderMessage, type Theme } from "@/components/github-forest/render";
 
 /**
- * The contribution graph as an SVG image, for READMEs:
- *   /api/contribution-graph/<username>?theme=dark|light&scale=log
+ * The GitHub forest as an SVG image, for READMEs:
+ *   /api/github-forest/<username>?theme=dark|light&seasons=off&animate=on
  */
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/contribution-graph/[username]">) {
+export async function GET(request: NextRequest, ctx: RouteContext<"/api/github-forest/[username]">) {
   const username = (await ctx.params).username.replace(/\.svg$/i, "");
   const query = request.nextUrl.searchParams;
   const theme: Theme = query.get("theme") === "dark" ? "dark" : query.get("theme") === "light" ? "light" : "auto";
-  const scale: Scale = query.get("scale") === "log" ? "log" : "linear";
+  const seasons = !["off", "false", "0"].includes(query.get("seasons") ?? "");
+  const animate = ["on", "true", "1"].includes(query.get("animate") ?? "");
 
   if (!USERNAME.test(username)) {
     return svg(renderMessage("That's not a GitHub username", "Use letters, numbers and single hyphens, up to 39 characters.", theme), 400, 86_400);
@@ -19,10 +20,10 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/contribu
   try {
     const data = await getContributions(username);
     if (!data) return svg(renderMessage(`No GitHub user called @${username}`, "Check the spelling in the image link.", theme), 404, 3_600);
-    return svg(renderGraph(username, data, { theme, scale }), 200, 3_600);
+    return svg(renderForest(username, data, { theme, seasons, animate }), 200, 3_600);
   } catch (error) {
-    console.error(`contribution graph for ${username}:`, error);
-    return svg(renderMessage("Couldn't load contributions right now", "GitHub didn't answer as expected. The graph will try again soon.", theme), 502, 300);
+    console.error(`GitHub forest for ${username}:`, error);
+    return svg(renderMessage("Couldn't load contributions right now", "GitHub didn't answer as expected. The forest will try again soon.", theme), 502, 300);
   }
 }
 

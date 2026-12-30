@@ -16,13 +16,13 @@ Each template is a folder in `templates/` with three files: `template.json` (its
 
 Pieces you can add to any README, whether it came from a template or you wrote it yourself.
 
-- **3D contribution graph** ([copy the prompt](components/contribution-graph/prompt.md)): your last year of contributions as a 3D skyline, with your total, best day, streaks, and the classic heatmap. Add it with one line:
+- **GitHub forest** ([copy the prompt](components/github-forest/prompt.md)): your last year as a little floating forest. Every day you contributed grows a tree, busier days grow bigger trees and small groves, and your best day gets a gold star. The island goes through the seasons, from snow to spring blossom to autumn leaves. Below it are your total, best day, streaks, and the classic heatmap. Add it with one line:
 
   ```markdown
-  ![My GitHub contributions](https://beautiful-github.vercel.app/api/contribution-graph/YOUR_USERNAME)
+  ![My GitHub forest](https://beautiful-github.vercel.app/api/github-forest/YOUR_USERNAME)
   ```
 
-  Add `?theme=dark` or `?theme=light` to lock the colors (by default it follows the viewer's light or dark mode), and `?scale=log` so a few very busy days don't flatten the rest. It reads your public profile calendar, so it needs no token and updates about once an hour.
+  Options: `?theme=dark` or `?theme=light` locks the frame colors (by default they follow the viewer's light or dark mode), `?seasons=off` keeps it green all year, and `?animate=on` makes the trees grow in when the image loads. It reads your public profile calendar, so it needs no token and updates about once an hour.
 
 Each component is a folder in `components/` with `component.json` (its name, description, and image path), `prompt.md` (the prompt people copy), and the code that draws it. Its image is served from a route in `app/api/`.
 

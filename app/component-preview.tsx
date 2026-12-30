@@ -25,9 +25,9 @@ export default function ComponentPreview({ name, image, siteUrl, username }: { n
       </form>
       {/* A plain img: the SVG comes from this site's own API and is already the right size. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="component-image" src={path} alt={`${name} for @${shown}`} width={900} />
+      <img className="component-image" src={path} alt={`${shown}'s ${name}`} width={900} />
       <p>Paste this into a README:</p>
-      <pre>{`![${shown}'s GitHub contributions](${siteUrl}${path})`}</pre>
+      <pre>{`![${shown}'s ${name}](${siteUrl}${path})`}</pre>
     </div>
   );
 }

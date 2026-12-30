@@ -1,0 +1,5 @@
+{
+  "name": "GitHub forest",
+  "description": "Your last year as a little floating forest: a tree for every day you contributed, bigger on busier days, through all four seasons. Comes with your total, best day, streaks, and the classic heatmap.",
+  "image": "/api/github-forest/{username}"
+}
