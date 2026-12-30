@@ -12,12 +12,11 @@ Put this image in my profile README where it fits best, usually right after the 
 ![{username}'s GitHub forest](https://beautiful-github.vercel.app/api/github-forest/{username})
 ```
 
-It shows my last year as a small floating island with a tree for every day I contributed: busier days grow bigger trees, and my best day gets a gold star. The island goes through the seasons, from snow to spring blossom to autumn leaves. Below it are my total, best day and streaks, and the usual heatmap. It updates by itself about once an hour, so there's nothing to install, run, or schedule.
+It shows my last year's contribution graph as a small forest. GitHub gives each day one of five levels, and each level always grows the same tree in that level's green: nothing, a sapling, a small pine, a medium pine, or a tall pine. Below it are my total, best day and streaks, and the usual heatmap. It updates by itself about once an hour, so there's nothing to install, run, or schedule.
 
 Options, added to the end of the link:
 
-- `?theme=dark` or `?theme=light` locks the frame colors. Without it, the frame follows each viewer's light or dark mode.
-- `?seasons=off` keeps it green all year, for example if I live where the seasons are the other way round.
+- `?theme=dark` or `?theme=light` locks the colors. Without it, the forest follows each viewer's light or dark mode.
 - `?animate=on` makes the trees grow in, week by week, when the image loads. Viewers who've turned on reduced motion see it still.
 
 Combine options with `&`, for example `?theme=dark&animate=on`. Ask me whether I want any of them, but don't add one I didn't ask for.
