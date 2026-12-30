@@ -12,7 +12,7 @@ Put this image in my profile README where it fits best, usually right after the 
 ![{username}'s GitHub forest](https://beautiful-github.vercel.app/api/github-forest/{username})
 ```
 
-It shows my last year's contribution graph as a small forest. GitHub gives each day one of five levels, and each level always grows the same tree in that level's green: nothing, a sapling, a small pine, a medium pine, or a tall pine. Below it are my total, best day and streaks, and the usual heatmap. It updates by itself about once an hour, so there's nothing to install, run, or schedule.
+It shows my last year's contribution graph as a small forest. GitHub gives each day one of five levels, and each level always grows the same plant in that level's green: nothing, a small flowering bush, a bigger flowering bush, a pine, or a tall pine. Below it are my total, best day and streaks, and the usual heatmap. It updates by itself about once an hour, so there's nothing to install, run, or schedule.
 
 Options, added to the end of the link:
 

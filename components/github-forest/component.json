@@ -1,5 +1,5 @@
 {
   "name": "GitHub forest",
-  "description": "Your contribution graph grown into a forest: each of GitHub's five levels grows its own tree, from a bare square to a tall pine. Comes with your total, best day, streaks, and the classic heatmap.",
+  "description": "Your contribution graph grown into a forest: each of GitHub's five levels grows its own plant, from a bare square to flowering bushes to a tall pine. Comes with your total, best day, streaks, and the classic heatmap.",
   "image": "/api/github-forest/{username}"
 }

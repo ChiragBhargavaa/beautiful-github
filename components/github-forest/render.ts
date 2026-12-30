@@ -26,6 +26,8 @@ const PALETTES = {
     muted: "#8d96a0",
     accent: "#3fb950",
     levels: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+    // The two quietest greens are lifted for the plants, or they'd vanish on the dark ground.
+    plants: ["", "#24703f", "#2b9248", "#26a641", "#39d353"],
     tile: "#1c232c",
     gap: "#141920",
     front: "#171c23",
@@ -40,6 +42,7 @@ const PALETTES = {
     muted: "#59636e",
     accent: "#1a7f37",
     levels: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+    plants: ["", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
     tile: "#ebedf0",
     gap: "#dde1e6",
     front: "#d5dbe1",
@@ -49,15 +52,22 @@ const PALETTES = {
   },
 };
 
-// One tree per level, growing from a sapling to a tall pine. Sizes are in
-// calendar squares. Level 0 grows nothing.
-const TREES = [
-  null,
-  { height: 0.9, width: 0.44, tiers: 1 },
-  { height: 1.8, width: 0.66, tiers: 2 },
-  { height: 2.8, width: 0.86, tiers: 3 },
-  { height: 4.0, width: 1.02, tiers: 3 },
-];
+// One plant per level, always the same one. Levels 1 and 2 are flowering
+// bushes, 3 and 4 are textured pines. Level 0 grows nothing. Sizes are in
+// calendar squares; the widths size the shadows.
+const WIDTHS = [0, 0.52, 0.8, 0.9, 1.06];
+const PINES: Record<number, { height: number; tiers: number }> = { 3: { height: 2.9, tiers: 3 }, 4: { height: 4.3, tiers: 4 } };
+// [x, y, radius, lit or shaded] for each clump of leaves, then [x, y, colour] for each flower.
+const BUSHES: Record<number, { leaves: [number, number, number, "p" | "s"][]; flowers: [number, number, string][] }> = {
+  1: {
+    leaves: [[0.1, -0.13, 0.16, "s"], [-0.1, -0.11, 0.15, "s"], [-0.03, -0.21, 0.13, "p"]],
+    flowers: [[-0.11, -0.19, "fp"], [0.09, -0.22, "fy"]],
+  },
+  2: {
+    leaves: [[0.17, -0.16, 0.21, "s"], [-0.17, -0.14, 0.2, "s"], [0.02, -0.27, 0.22, "s"], [-0.08, -0.33, 0.16, "p"], [0.13, -0.24, 0.13, "p"]],
+    flowers: [[-0.21, -0.2, "fp"], [0.03, -0.41, "fw"], [0.21, -0.25, "fy"], [-0.05, -0.15, "fp"], [0.11, -0.33, "fp"]],
+  },
+};
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -109,7 +119,11 @@ export function renderMessage(title: string, detail: string, theme: Theme) {
 
 type Cell = { date: string; count: number; level: number; week: number; row: number };
 type Pt = [number, number];
-type Shape = { poly: Pt[]; cls: string } | { ellipse: Pt; rx: number; ry: number; cls: string };
+type Shape =
+  | { poly: Pt[]; cls: string }
+  | { line: [Pt, Pt]; cls: string }
+  | { circle: Pt; r: number; cls: string }
+  | { ellipse: Pt; rx: number; ry: number; cls: string };
 
 // A camera turned 30° from the weeks axis and looking down 40°. Weeks run
 // down-right, days run down-left, height runs up.
@@ -136,29 +150,33 @@ function drawForest(cells: Cell[], weeks: number, top: number, maxHeight: number
   // Trees, back to front so nearer ones cover farther ones.
   const shadows: Shape[] = [];
   const trees = [...cells]
-    .filter((cell) => TREES[cell.level])
+    .filter((cell) => cell.level > 0)
     .sort((a, b) => a.week + a.row - (b.week + b.row) || a.week - b.week)
     .map((cell) => {
       const base = project(cell.week + 0.5, cell.row + 0.5, 0);
-      const tree = TREES[cell.level]!;
-      shadows.push({ ellipse: [base[0] + tree.width * 0.1, base[1] + 0.02], rx: tree.width * 0.46, ry: tree.width * 0.2, cls: "sh" });
-      return { week: cell.week, shapes: pine(base, cell.level) };
+      const width = WIDTHS[cell.level];
+      shadows.push({ ellipse: [base[0] + width * 0.1, base[1] + 0.02], rx: width * 0.46, ry: width * 0.2, cls: "sh" });
+      return { week: cell.week, shapes: plant(base, cell.level) };
     });
 
   // Fit the scene into the space we have.
   const all = [...ground, ...shadows, ...trees.flatMap((tree) => tree.shapes)];
-  const xs = all.flatMap((shape) => ("poly" in shape ? shape.poly.map(([x]) => x) : [shape.ellipse[0] - shape.rx, shape.ellipse[0] + shape.rx]));
-  const ys = all.flatMap((shape) => ("poly" in shape ? shape.poly.map(([, y]) => y) : [shape.ellipse[1] - shape.ry, shape.ellipse[1] + shape.ry]));
+  const corners = all.flatMap(cornersOf);
+  const xs = corners.map(([x]) => x);
+  const ys = corners.map(([, y]) => y);
   const [minX, maxX] = extent(xs);
   const [minY, maxY] = extent(ys);
   const size = Math.min(INNER / (maxX - minX), maxHeight / (maxY - minY));
   const left = PAD + (INNER - (maxX - minX) * size) / 2;
   const bottom = top + (maxY - minY) * size;
 
-  const draw = (shape: Shape, X: (x: number) => number, Y: (y: number) => number) =>
-    "poly" in shape
-      ? `<path class="${shape.cls}" d="M${shape.poly.map(([x, y]) => `${round(X(x))} ${round(Y(y))}`).join("L")}Z"/>`
-      : `<ellipse class="${shape.cls}" cx="${round(X(shape.ellipse[0]))}" cy="${round(Y(shape.ellipse[1]))}" rx="${round(shape.rx * size)}" ry="${round(shape.ry * size)}"/>`;
+  const draw = (shape: Shape, X: (x: number) => number, Y: (y: number) => number) => {
+    const at = ([x, y]: Pt) => `${round(X(x))} ${round(Y(y))}`;
+    if ("poly" in shape) return `<path class="${shape.cls}" d="M${shape.poly.map(at).join("L")}Z"/>`;
+    if ("line" in shape) return `<path class="${shape.cls}" d="M${at(shape.line[0])}L${at(shape.line[1])}"/>`;
+    if ("circle" in shape) return `<circle class="${shape.cls}" cx="${round(X(shape.circle[0]))}" cy="${round(Y(shape.circle[1]))}" r="${round(shape.r * size)}"/>`;
+    return `<ellipse class="${shape.cls}" cx="${round(X(shape.ellipse[0]))}" cy="${round(Y(shape.ellipse[1]))}" rx="${round(shape.rx * size)}" ry="${round(shape.ry * size)}"/>`;
+  };
   const X = (x: number) => left + (x - minX) * size;
   const Y = (y: number) => top + (y - minY) * size;
 
@@ -173,7 +191,7 @@ function drawForest(cells: Cell[], weeks: number, top: number, maxHeight: number
       const KX = (x: number) => at + x * size;
       const KY = (y: number) => keyBase + y * size;
       const tile: Shape = { poly: square(-0.5, -0.5), cls: "gt" }; // centred on the slot
-      return [tile, ...(level ? pine([0, 0], level) : [])].map((shape) => draw(shape, KX, KY)).join("");
+      return [tile, ...(level ? plant([0, 0], level) : [])].map((shape) => draw(shape, KX, KY)).join("");
     })
     .join("");
 
@@ -192,28 +210,65 @@ function square(week: number, row: number): Pt[] {
   return [project(week + a, row + a, 0), project(week + b, row + a, 0), project(week + b, row + b, 0), project(week + a, row + b, 0)];
 }
 
-/** The tree for one level, standing at `base`: a trunk and stacked tiers, lit from the left. */
+/** The corners of a shape's bounding box, for fitting the scene. */
+function cornersOf(shape: Shape): Pt[] {
+  if ("poly" in shape) return shape.poly;
+  if ("line" in shape) return shape.line;
+  const [[x, y], rx, ry] = "circle" in shape ? [shape.circle, shape.r, shape.r] : [shape.ellipse, shape.rx, shape.ry];
+  return [[x - rx, y - ry], [x + rx, y + ry]];
+}
+
+/** The plant for one level, standing at `base`. */
+function plant(base: Pt, level: number): Shape[] {
+  return level >= 3 ? pine(base, level) : bush(base, level);
+}
+
+/** A round bush dotted with flowers, lit from the left. */
+function bush([x, y]: Pt, level: number): Shape[] {
+  const { leaves, flowers } = BUSHES[level];
+  return [
+    ...leaves.map(([dx, dy, r, side]): Shape => ({ circle: [x + dx, y + dy], r, cls: `${side}${level}` })),
+    ...flowers.map(([dx, dy, cls]): Shape => ({ circle: [x + dx, y + dy], r: 0.05, cls })),
+  ];
+}
+
+/**
+ * A pine: a trunk and stacked tiers, lit from the left. Each tier has a
+ * jagged hem and a few strokes of needles, light on the lit side and dark on
+ * the shaded side.
+ */
 function pine([x, y]: Pt, level: number): Shape[] {
-  const { height, width, tiers } = TREES[level]!;
+  const { height, tiers } = PINES[level];
+  const width = WIDTHS[level];
   const tall = height * UP;
-  const trunk = tall * 0.2;
-  const trunkWidth = Math.max(0.06, width * 0.14);
+  const trunk = tall * 0.18;
+  const trunkWidth = Math.max(0.06, width * 0.13);
   const shapes: Shape[] = [
     { poly: [[x - trunkWidth / 2, y - trunk], [x + trunkWidth / 2, y - trunk], [x + trunkWidth / 2, y + 0.02], [x - trunkWidth / 2, y + 0.02]], cls: "tk" },
   ];
 
   const bottom = y - trunk * 0.7;
   const foliage = bottom - (y - tall);
-  const tierHeight = [1, 0.6, 0.46][tiers - 1];
-  const step = tiers > 1 ? (1 - tierHeight) / (tiers - 1) : 0;
+  const tierHeight = 1.6 / (tiers + 0.5);
+  const step = (1 - tierHeight) / (tiers - 1);
   for (let i = 0; i < tiers; i++) {
     const low = bottom - i * foliage * step;
     const high = low - foliage * tierHeight;
-    const half = (width / 2) * (1 - i * 0.22);
+    const half = (width / 2) * (1 - (i * 0.62) / tiers);
     const sag = half * 0.22;
+    const tooth = foliage * tierHeight * 0.16;
+    // Points along the hem from the tier's corner to its middle, every other one pulled up into a tooth.
+    const hem = (side: -1 | 1) =>
+      Array.from({ length: 6 }, (_, k): Pt => {
+        const t = (k + 1) / 6;
+        return [x + side * half * (1 - t), low + sag * t - (k % 2 === 0 ? tooth : 0)];
+      });
+    const th = low - high;
     shapes.push(
-      { poly: [[x, high], [x - half, low], [x, low + sag]], cls: `l${level}` },
-      { poly: [[x, high], [x, low + sag], [x + half, low]], cls: `s${level}` },
+      { poly: [[x, high], [x - half, low], ...hem(-1)], cls: `p${level}` },
+      { poly: [[x, high], [x, low + sag], ...hem(1).reverse().slice(1), [x + half, low]], cls: `s${level}` },
+      { line: [[x - half * 0.16, high + th * 0.32], [x - half * 0.5, low - th * 0.2]], cls: `x${level}` },
+      { line: [[x + half * 0.2, high + th * 0.36], [x + half * 0.5, low - th * 0.18]], cls: `y${level}` },
     );
   }
   return shapes;
@@ -330,8 +385,14 @@ function rules(palette: (typeof PALETTES)["dark"]) {
     `.fg{fill:${palette.fg}}.mu{fill:${palette.muted}}.ac{fill:${palette.accent}}.ic{stroke:${palette.accent}}`,
     `.gt{fill:${palette.tile}}.gg{fill:${palette.gap}}.gf{fill:${palette.front}}.gs{fill:${palette.side}}`,
     `.tk{fill:${palette.trunk}}.sh{fill:#000;fill-opacity:${palette.shadow}}`,
-    // l: the heatmap squares and the lit side of each tree, s: the shaded side.
-    ...palette.levels.map((color, i) => `.l${i}{fill:${color}}.s${i}{fill:${shade(color, 0.78)}}`),
+    // l: the heatmap squares.
+    ...palette.levels.map((color, i) => `.l${i}{fill:${color}}`),
+    // p: the lit side of each plant, s: the shaded side.
+    ...palette.plants.slice(1).map((color, i) => `.p${i + 1}{fill:${color}}.s${i + 1}{fill:${shade(color, 0.78)}}`),
+    // Needle strokes on the pines: x on the lit side, y on the shaded side.
+    ...[3, 4].map((i) => `.x${i},.y${i}{fill:none;stroke-width:.8;stroke-linecap:round}.x${i}{stroke:${mix(palette.plants[i], "#ffffff", 0.35)}}.y${i}{stroke:${shade(palette.plants[i], 0.55)}}`),
+    // Flowers on the bushes.
+    `.fp{fill:#f778ba}.fy{fill:#e3b341}.fw{fill:#ffffff}`,
   ].join("");
 }
 
@@ -340,6 +401,12 @@ function rules(palette: (typeof PALETTES)["dark"]) {
 function shade(hex: string, amount: number) {
   const rgb = parseInt(hex.slice(1), 16);
   const channel = (shift: number) => Math.round(((rgb >> shift) & 255) * amount).toString(16).padStart(2, "0");
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}
+
+function mix(a: string, b: string, t: number) {
+  const [x, y] = [parseInt(a.slice(1), 16), parseInt(b.slice(1), 16)];
+  const channel = (shift: number) => Math.round(((x >> shift) & 255) * (1 - t) + ((y >> shift) & 255) * t).toString(16).padStart(2, "0");
   return `#${channel(16)}${channel(8)}${channel(0)}`;
 }
 

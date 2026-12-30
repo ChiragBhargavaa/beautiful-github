@@ -16,7 +16,7 @@ Each template is a folder in `templates/` with three files: `template.json` (its
 
 Pieces you can add to any README, whether it came from a template or you wrote it yourself.
 
-- **GitHub forest** ([copy the prompt](components/github-forest/prompt.md)): your contribution graph grown into a forest. GitHub gives each day one of five levels, and each level always grows the same tree in that level's green: nothing, a sapling, a small pine, a medium pine, or a tall pine. Below it are your total, best day, streaks, and the classic heatmap. Add it with one line:
+- **GitHub forest** ([copy the prompt](components/github-forest/prompt.md)): your contribution graph grown into a forest. GitHub gives each day one of five levels, and each level always grows the same plant in that level's green: nothing, a small flowering bush, a bigger flowering bush, a pine, or a tall pine. Below it are your total, best day, streaks, and the classic heatmap. Add it with one line:
 
   ```markdown
   ![My GitHub forest](https://beautiful-github.vercel.app/api/github-forest/YOUR_USERNAME)
